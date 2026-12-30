@@ -1,19 +1,53 @@
 {
   "manifest_version": 2,
   "name": "Bond Paper",
-  "version": "1.0.0",
-  "description": "An engraved, three-column mail window. Messages open in one window instead of a new tab each time.",
+  "version": "1.1.0",
+  "description": "An engraved mail window: preview lines, one-click unsubscribe, IBAN and sender warnings, no tab pile.",
   "author": "Bond Paper contributors",
   "browser_specific_settings": {
-    "gecko": { "id": "bondpaper@makedo654.github.io", "strict_min_version": "128.0", "strict_max_version": "128.*" }
+    "gecko": {
+      "id": "bondpaper@makedo654.github.io",
+      "strict_min_version": "128.0",
+      "strict_max_version": "128.*"
+    }
   },
-  "icons": { "64": "icon.svg" },
-  "permissions": ["accountsRead", "storage"],
-  "background": { "scripts": ["background.js"] },
+  "icons": {
+    "64": "icon.svg"
+  },
+  "permissions": [
+    "accountsRead",
+    "addressBooks",
+    "compose",
+    "messagesModify",
+    "messagesRead",
+    "storage",
+    "https://*/*"
+  ],
+  "background": {
+    "scripts": [
+      "lib.js",
+      "background.js"
+    ]
+  },
   "experiment_apis": {
     "bondPaper": {
       "schema": "api/schema.json",
-      "parent": { "scopes": ["addon_parent"], "paths": [["bondPaper"]], "script": "api/implementation.js" }
+      "parent": {
+        "scopes": [
+          "addon_parent"
+        ],
+        "paths": [
+          [
+            "bondPaper"
+          ]
+        ],
+        "script": "api/implementation.js"
+      }
     }
+  },
+  "message_display_action": {
+    "default_title": "Unsubscribe",
+    "default_popup": "stamp.html",
+    "default_icon": "stamp.svg"
   }
 }

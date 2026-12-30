@@ -28,6 +28,16 @@ p = tmp / "p"
 for d in ("Mail/pop.example.invalid", "Mail/Local Folders", "extensions"):
     (p / d).mkdir(parents=True)
 subprocess.run([sys.executable, "-I", HERE / "gen-mails.py", p / "Mail/pop.example.invalid/Inbox"], check=True)
+FEATURES = "--features" in ARGS   # mail that should trip the unsubscribe stamp and both warnings
+if FEATURES:
+    def mail(n, who, subject, body, date, extra=""):
+        return (f"From - Mon Jan 01 00:00:00 2026\nMessage-ID: <f{n}@t.invalid>\nDate: {date}\nFrom: {who}\nTo: me@example.com\n"
+                f"Subject: {subject}\n{extra}Content-Type: text/plain; charset=utf-8\n\n{body}\n\n")
+    with open(p / "Mail/pop.example.invalid/Inbox", "a") as box:
+        box.write(mail(1, "Harbour Print Works <billing@harbourprint.example>", "Invoice 40", "Please pay to DE89 3704 0044 0532 0130 00.", "Mon, 02 Nov 2026 09:00:00 +0100"))
+        box.write(mail(2, "Harbour Print Works <billing@harbourprint-pay.example>", "Invoice 41", "Please pay to GB82 WEST 1234 5698 7654 32 today.", "Tue, 29 Dec 2026 09:00:00 +0100"))
+        box.write(mail(3, "The Weekly Ledger <news@ledger.example>", "Ledger weekly", "Ten items this week.", "Tue, 29 Dec 2026 08:00:00 +0100",
+                       "List-Unsubscribe: <https://ledger.example/u/1>\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\n"))
 with zipfile.ZipFile(p / "extensions/test@bondpaper.invalid.xpi", "w") as z:
     for f in (HERE / "select").iterdir():
         z.write(f, f.name)
@@ -166,6 +176,45 @@ try:
         .concat("fixed_width=" + Services.prefs.getBoolPref("mail.fixed_width_messages", true)).join(" ");"""
     if ADDON:
         print("add-on on:", js(s, PREFS_NOW))
+    if FEATURES:
+        def select(subject):
+            print("select", subject, js(s, PANE + f"""
+              for (let i = 0; i < win.gDBView.rowCount; i++) {{
+                if (win.gDBView.getMsgHdrAt(i).mime2DecodedSubject === "{subject}") {{ win.threadTree.selectedIndex = i; win.threadTree.scrollToIndex(i, true); return i; }}
+              }}
+              return -1;"""))
+            time.sleep(6)
+        BANNER = PANE + """const b = win.messageBrowser.contentWindow.document.getElementById("messagepane").contentDocument;
+          const w = b && b.querySelector("bond-warning"); return w ? Number(w.getAttribute("data-count")) : 0;"""
+        STAMP = PANE + """const d = win.messageBrowser.contentWindow.document;
+          const btn = [...d.querySelectorAll("toolbarbutton")].find(x => x.id.startsWith("bondpaper"));
+          return btn ? (btn.disabled ? "disabled" : "enabled") : "missing";"""
+        print("errors:", js(s, """return Services.console.getMessageArray().map(m => m.message).filter(m => /bondpaper/i.test(m)).slice(0,4);"""))
+        print("fonts:", js(s, PANE + """const used = (el) => { const r = el.ownerDocument.createRange(); r.selectNodeContents(el);
+            return [...InspectorUtils.getUsedFontFaces(r)].map(f => f.name + ' <' + (f.URI || 'system') + '>').join(', '); };
+          const msg = win.messageBrowser.contentDocument;
+          return [used(win.document.querySelector('#threadTree .sender')), used(win.document.querySelector('#threadPaneFolderName')), used(msg.querySelector('#expandedsubjectBox .headerValue') || msg.querySelector('#expandedsubjectBox'))];"""))
+        print("previews:", js(s, PANE + 'return [...win.document.querySelectorAll(".bond-preview")].slice(0,4).map(n => n.textContent.slice(0,50));'))
+        select("Invoice 41")
+        print("warnings on Invoice 41:", js(s, BANNER), "| stamp:", js(s, STAMP))
+        shot(s, "warning.png")
+        select("Invoice 40")
+        print("warnings on Invoice 40:", js(s, BANNER))
+        select("Ledger weekly")
+        print("warnings on newsletter:", js(s, BANNER), "| stamp:", js(s, STAMP))
+        print("click stamp:", js(s, PANE + """const d = win.messageBrowser.contentWindow.document;
+          const btn = [...d.querySelectorAll("toolbarbutton")].find(x => x.id.startsWith("bondpaper"));
+          if (btn) btn.click(); return !!btn;"""))
+        time.sleep(4)
+        print("popup:", js(s, """const out = [];
+          for (const w of Services.wm.getEnumerator(null)) {
+            const walk = doc => { for (const b of doc.querySelectorAll("browser")) { try {
+                const d = b.contentDocument; if (d?.location.href.endsWith("stamp.html")) out.push(d.body.innerText); else if (d) walk(d);
+              } catch (e) {} } };
+            walk(w.document);
+          }
+          return out.join(" / ") || "not readable";"""))
+        shot(s, "stamp.png")
     for row in (0, 2, 3):
         print("double-click:", js(s, f"""
           const win = document.getElementById("tabmail").currentAbout3Pane;

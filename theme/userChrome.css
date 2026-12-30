@@ -1364,3 +1364,11 @@ tr[is="ab-card-row"].selected, #cards:focus tr[is="ab-card-row"].selected { back
 }
 
 }
+
+/* ---------- the preview line (the add-on writes it) ---------- */
+@-moz-document url("about:3pane") {
+  #threadTree[rows="thread-card"] .card-container .bond-preview {
+    flex: 1 1 0 !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important;
+    text-overflow: ellipsis !important; font-size: 0.86rem !important; color: var(--bp-ink-3) !important;
+  }
+}
