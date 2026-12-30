@@ -1,0 +1,58 @@
+/* Bond Paper: the sheet a message is read on.
+
+   Only plain-text mail is set here: it reads like a letter on bond paper, with a measure, a
+   margin and the watermark of the mill. An HTML mail keeps the sender's own design, untouched.
+
+   A message may load nothing from a file (Thunderbird would count it as remote content and
+   block it), so this sheet carries no font and no picture address. The watermark is drawn
+   inside the stylesheet (tools/art.py writes it between the two marks). */
+
+@-moz-document url-prefix("mailbox:"), url-prefix("imap:"), url-prefix("news:"), url-prefix("snews:"), url-prefix("ews:") {
+  html:has(> body > :is(.moz-text-plain, .moz-text-flowed)) {
+    background-color: #fbfdf7;
+    background-image: /* watermark */ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' width='200' height='200'%3E%3Cg fill='none' stroke='%2314553a' stroke-opacity='0.13' stroke-width='0.8'%3E%3Cstyle%3Epath,circle,use{vector-effect:non-scaling-stroke}%3C/style%3E%3Ccircle r='98'/%3E%3Ccircle r='95'/%3E%3Cpath id='a' d='M84 0C86.3 1.8 89.7 4 90.7 5.9C91.8 7.9 91.5 10.1 90.2 11.9C88.8 13.6 85 15 82.4 16.4C79.8 17.7 76 18.5 74.4 19.9C72.9 21.3 72.5 22.7 73 24.8C73.5 26.8 76.2 29.6 77.6 32.1C79 34.7 81.4 38 81.6 40.2C81.7 42.4 80.7 44.4 78.7 45.5C76.8 46.5 72.8 46.4 69.8 46.7C66.9 46.9 63.1 46.2 61.1 46.9C59.2 47.6 58.2 48.7 57.9 50.8C57.7 52.9 59.1 56.5 59.4 59.4C59.7 62.3 60.6 66.2 60 68.4C59.3 70.5 57.6 71.9 55.4 72.1C53.1 72.4 49.5 70.7 46.7 69.8C43.9 68.9 40.6 66.9 38.5 66.7C36.4 66.6 35.2 67.3 34.1 69.1C33 70.9 33 74.8 32.1 77.6C31.3 80.4 30.7 84.4 29.2 86.1C27.8 87.8 25.7 88.4 23.5 87.8C21.4 87.2 18.6 84.3 16.4 82.4C14.1 80.5 12 77.3 10.1 76.4C8.2 75.5 6.7 75.6 5 76.9C3.4 78.2 1.8 81.7 0 84C-1.8 86.3 -4 89.7 -5.9 90.7C-7.9 91.8 -10.1 91.5 -11.9 90.2C-13.6 88.8 -15 85 -16.4 82.4C-17.7 79.8 -18.5 76 -19.9 74.4C-21.3 72.9 -22.7 72.5 -24.8 73C-26.8 73.5 -29.6 76.2 -32.1 77.6C-34.7 79 -38 81.4 -40.2 81.6C-42.4 81.7 -44.4 80.7 -45.5 78.7C-46.5 76.8 -46.4 72.8 -46.7 69.8C-46.9 66.9 -46.2 63.1 -46.9 61.1C-47.6 59.2 -48.7 58.2 -50.8 57.9C-52.9 57.7 -56.5 59.1 -59.4 59.4C-62.3 59.7 -66.2 60.6 -68.4 60C-70.5 59.3 -71.9 57.6 -72.1 55.4C-72.4 53.1 -70.7 49.5 -69.8 46.7C-68.9 43.9 -66.9 40.6 -66.7 38.5C-66.6 36.4 -67.3 35.2 -69.1 34.1C-70.9 33 -74.8 33 -77.6 32.1C-80.4 31.3 -84.4 30.7 -86.1 29.2C-87.8 27.8 -88.4 25.7 -87.8 23.5C-87.2 21.4 -84.3 18.6 -82.4 16.4C-80.5 14.1 -77.3 12 -76.4 10.1C-75.5 8.2 -75.6 6.7 -76.9 5C-78.2 3.4 -81.7 1.8 -84 0C-86.3 -1.8 -89.7 -4 -90.7 -5.9C-91.8 -7.9 -91.5 -10.1 -90.2 -11.9C-88.8 -13.6 -85 -15 -82.4 -16.4C-79.8 -17.7 -76 -18.5 -74.4 -19.9C-72.9 -21.3 -72.5 -22.7 -73 -24.8C-73.5 -26.8 -76.2 -29.6 -77.6 -32.1C-79 -34.7 -81.4 -38 -81.6 -40.2C-81.7 -42.4 -80.7 -44.4 -78.7 -45.5C-76.8 -46.5 -72.8 -46.4 -69.8 -46.7C-66.9 -46.9 -63.1 -46.2 -61.1 -46.9C-59.2 -47.6 -58.2 -48.7 -57.9 -50.8C-57.7 -52.9 -59.1 -56.5 -59.4 -59.4C-59.7 -62.3 -60.6 -66.2 -60 -68.4C-59.3 -70.5 -57.6 -71.9 -55.4 -72.1C-53.1 -72.4 -49.5 -70.7 -46.7 -69.8C-43.9 -68.9 -40.6 -66.9 -38.5 -66.7C-36.4 -66.6 -35.2 -67.3 -34.1 -69.1C-33 -70.9 -33 -74.8 -32.1 -77.6C-31.3 -80.4 -30.7 -84.4 -29.2 -86.1C-27.8 -87.8 -25.7 -88.4 -23.5 -87.8C-21.4 -87.2 -18.6 -84.3 -16.4 -82.4C-14.1 -80.5 -12 -77.3 -10.1 -76.4C-8.2 -75.5 -6.7 -75.6 -5 -76.9C-3.4 -78.2 -1.8 -81.7 -0 -84C1.8 -86.3 4 -89.7 5.9 -90.7C7.9 -91.8 10.1 -91.5 11.9 -90.2C13.6 -88.8 15 -85 16.4 -82.4C17.7 -79.8 18.5 -76 19.9 -74.4C21.3 -72.9 22.7 -72.5 24.8 -73C26.8 -73.5 29.6 -76.2 32.1 -77.6C34.7 -79 38 -81.4 40.2 -81.6C42.4 -81.7 44.4 -80.7 45.5 -78.7C46.5 -76.8 46.4 -72.8 46.7 -69.8C46.9 -66.9 46.2 -63.1 46.9 -61.1C47.6 -59.2 48.7 -58.2 50.8 -57.9C52.9 -57.7 56.5 -59.1 59.4 -59.4C62.3 -59.7 66.2 -60.6 68.4 -60C70.5 -59.3 71.9 -57.6 72.1 -55.4C72.4 -53.1 70.7 -49.5 69.8 -46.7C68.9 -43.9 66.9 -40.6 66.7 -38.5C66.6 -36.4 67.3 -35.2 69.1 -34.1C70.9 -33 74.8 -33 77.6 -32.1C80.4 -31.3 84.4 -30.7 86.1 -29.2C87.8 -27.8 88.4 -25.7 87.8 -23.5C87.2 -21.4 84.3 -18.6 82.4 -16.4C80.5 -14.1 77.3 -12 76.4 -10.1C75.5 -8.2 75.6 -6.7 76.9 -5C78.2 -3.4 81.7 -1.8 84 0Z'/%3E%3Cuse href='%23a' transform='rotate(7.5)'/%3E%3Cuse href='%23a' transform='rotate(15)'/%3E%3Ccircle r='72'/%3E%3Cpath id='c' d='M46 0C52 2 61 5.6 63.6 8.4C66.3 11.1 65.5 15.1 62 16.6C58.5 18.2 48.8 18.1 42.5 17.6C36.2 17.2 27.5 14 24.1 13.9C20.7 13.8 20.7 13.8 22.1 16.9C23.5 20 29.7 26.9 32.5 32.5C35.4 38.2 39.1 47.1 39.1 50.9C39 54.8 35.7 57 32.1 55.6C28.5 54.2 21.8 47.3 17.6 42.5C13.5 37.7 9.5 29.4 7.2 26.9C4.9 24.4 4.8 24.4 3.6 27.6C2.4 30.8 2 40 0 46C-2 52 -5.6 61 -8.4 63.6C-11.1 66.3 -15.1 65.5 -16.6 62C-18.2 58.5 -18.1 48.8 -17.6 42.5C-17.2 36.2 -14 27.5 -13.9 24.1C-13.8 20.7 -13.8 20.7 -16.9 22.1C-20 23.5 -26.9 29.7 -32.5 32.5C-38.2 35.4 -47.1 39.1 -50.9 39.1C-54.8 39 -57 35.7 -55.6 32.1C-54.2 28.5 -47.3 21.8 -42.5 17.6C-37.7 13.5 -29.4 9.5 -26.9 7.2C-24.4 4.9 -24.4 4.8 -27.6 3.6C-30.8 2.4 -40 2 -46 0C-52 -2 -61 -5.6 -63.6 -8.4C-66.3 -11.1 -65.5 -15.1 -62 -16.6C-58.5 -18.2 -48.8 -18.1 -42.5 -17.6C-36.2 -17.2 -27.5 -14 -24.1 -13.9C-20.7 -13.8 -20.7 -13.8 -22.1 -16.9C-23.5 -20 -29.7 -26.9 -32.5 -32.5C-35.4 -38.2 -39.1 -47.1 -39.1 -50.9C-39 -54.8 -35.7 -57 -32.1 -55.6C-28.5 -54.2 -21.8 -47.3 -17.6 -42.5C-13.5 -37.7 -9.5 -29.4 -7.2 -26.9C-4.9 -24.4 -4.8 -24.4 -3.6 -27.6C-2.4 -30.8 -2 -40 -0 -46C2 -52 5.6 -61 8.4 -63.6C11.1 -66.3 15.1 -65.5 16.6 -62C18.2 -58.5 18.1 -48.8 17.6 -42.5C17.2 -36.2 14 -27.5 13.9 -24.1C13.8 -20.7 13.8 -20.7 16.9 -22.1C20 -23.5 26.9 -29.7 32.5 -32.5C38.2 -35.4 47.1 -39.1 50.9 -39.1C54.8 -39 57 -35.7 55.6 -32.1C54.2 -28.5 47.3 -21.8 42.5 -17.6C37.7 -13.5 29.4 -9.5 26.9 -7.2C24.4 -4.9 24.4 -4.8 27.6 -3.6C30.8 -2.4 40 -2 46 0Z'/%3E%3Cuse href='%23c' transform='rotate(9)'/%3E%3Cuse href='%23c' transform='rotate(18)'/%3E%3Cuse href='%23c' transform='rotate(27)'/%3E%3Cuse href='%23c' transform='rotate(36)'/%3E%3Ccircle r='21'/%3E%3Cpath id='e' d='M12 0C13.7 0.7 16.2 2 16.9 3C17.6 4 17.2 5.4 16.2 5.9C15.1 6.4 12.2 6.3 10.4 6C8.6 5.7 6.2 4.5 5.2 4.4C4.2 4.2 4.2 4.2 4.4 5.2C4.5 6.2 5.7 8.6 6 10.4C6.3 12.2 6.4 15.1 5.9 16.2C5.4 17.2 4 17.6 3 16.9C2 16.2 0.7 13.7 0 12C-0.7 10.3 -0.8 7.6 -1.2 6.7C-1.6 5.8 -1.5 5.8 -2.3 6.4C-3.1 7 -4.5 9.3 -6 10.4C-7.5 11.5 -9.9 13.1 -11.1 13.2C-12.2 13.3 -13.3 12.2 -13.2 11.1C-13.1 9.9 -11.5 7.5 -10.4 6C-9.3 4.5 -7 3.1 -6.4 2.3C-5.8 1.5 -5.8 1.6 -6.7 1.2C-7.6 0.8 -10.3 0.7 -12 0C-13.7 -0.7 -16.2 -2 -16.9 -3C-17.6 -4 -17.2 -5.4 -16.2 -5.9C-15.1 -6.4 -12.2 -6.3 -10.4 -6C-8.6 -5.7 -6.2 -4.5 -5.2 -4.4C-4.2 -4.2 -4.2 -4.2 -4.4 -5.2C-4.5 -6.2 -5.7 -8.6 -6 -10.4C-6.3 -12.2 -6.4 -15.1 -5.9 -16.2C-5.4 -17.2 -4 -17.6 -3 -16.9C-2 -16.2 -0.7 -13.7 -0 -12C0.7 -10.3 0.8 -7.6 1.2 -6.7C1.6 -5.8 1.5 -5.8 2.3 -6.4C3.1 -7 4.5 -9.3 6 -10.4C7.5 -11.5 9.9 -13.1 11.1 -13.2C12.2 -13.3 13.3 -12.2 13.2 -11.1C13.1 -9.9 11.5 -7.5 10.4 -6C9.3 -4.5 7 -3.1 6.4 -2.3C5.8 -1.5 5.8 -1.6 6.7 -1.2C7.6 -0.8 10.3 -0.7 12 0Z'/%3E%3Cuse href='%23e' transform='rotate(20)'/%3E%3Cuse href='%23e' transform='rotate(40)'/%3E%3C/g%3E%3C/svg%3E") /* end watermark */;
+    background-repeat: no-repeat;
+    background-position: right -86px bottom -110px;
+    background-size: 380px 380px;
+    background-attachment: fixed;
+    scrollbar-color: #b3c5a9 transparent;
+  }
+  body:has(> :is(.moz-text-plain, .moz-text-flowed)) {
+    margin: 0;
+    padding: 22px 30px 56px 26px;
+    background: transparent;
+    color: #0f2218;
+  }
+  /* Face and size stay yours (Settings > General > Fonts). Only the setting of the page is
+     ours: a measure the eye can follow and room between the lines. */
+  body > :is(.moz-text-plain, .moz-text-flowed) {
+    line-height: 1.62;
+    max-width: 74ch;
+    font-kerning: normal;
+  }
+  /* "Fixed width font for plain text" is on: the same sheet in typewriter face. */
+  body > :is(.moz-text-plain, .moz-text-flowed)[style*="-moz-fixed"] { line-height: 1.55; max-width: 84ch; }
+  body:has(> :is(.moz-text-plain, .moz-text-flowed)) ::selection { background: #14553a; color: #f8fdf5; }
+  body:has(> :is(.moz-text-plain, .moz-text-flowed)) a:any-link { color: #14553a; text-decoration-color: #9fb596; text-underline-offset: 2px; }
+  body:has(> :is(.moz-text-plain, .moz-text-flowed)) a:any-link:hover { text-decoration-color: currentColor; }
+  /* What was quoted steps back behind a fine rule. */
+  body > :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"] {
+    margin: 6px 0 !important;
+    padding: 0 0 0 14px !important;
+    border: 0 !important;
+    border-inline-start: 2px solid #b3c5a9 !important;
+    color: #3a4f43 !important;
+  }
+  body > :is(.moz-text-plain, .moz-text-flowed) blockquote[type="cite"] blockquote[type="cite"] { border-inline-start-color: #d3dfca !important; }
+  body > :is(.moz-text-plain, .moz-text-flowed) :is(.moz-txt-sig, .moz-signature) { color: #46584d; }
+  .moz-mime-attachment-header { border-top: 3px double #b3c5a9 !important; }
+}
+
+/* The sheet you write on. Nothing here is forced: colours the writer sets for a message win,
+   so what is seen is what is sent. */
+@-moz-document url-prefix("about:blank?compose") {
+  html { background-color: #fbfdf7; scrollbar-color: #b3c5a9 transparent; }
+  body { color: #0f2218; margin: 20px 28px 40px !important; }
+  ::selection { background: #14553a; color: #f8fdf5; }
+  blockquote[type="cite"] { border-inline-start-color: #b3c5a9; color: #3a4f43; }
+}

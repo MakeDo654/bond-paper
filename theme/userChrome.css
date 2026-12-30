@@ -1,0 +1,1366 @@
+/* Bond Paper for Thunderbird 128+.
+
+   Mail as a document of value. Three columns and one reading window, drawn like an engraved
+   certificate: security paper in a pale banknote green, guilloche line work, double rules,
+   plate buttons, legends in spaced capitals, serial-number red, titles in Bodoni.
+
+   The order of this file:
+     1  faces and ink            7  the letter: head of an open message
+     2  the window: spine, top   8  menus, panels, bars
+     3  plates and fields        9  writing a message, a message in its own window
+     4  column 1: mailboxes     10  the back office: settings, address book
+     5  column 2: the list      11  motion and accessibility
+     6  column 3: empty desk
+
+   Motion: mail is read a hundred times a day, so selecting, opening and typing never animate
+   (Thunderbird's own fades on rows and fields are switched off). A button answers a press
+   in 140 ms, and that is all. Reduced motion turns that off too.
+   Buttons are signs without words; each keeps its name as tooltip and accessible label.
+   Everything is CSS, SVG and fonts with relative addresses. No script, nothing remote. */
+
+@font-face { font-family: "Bond Title"; src: url("fonts/BodoniModa-Variable.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
+@font-face { font-family: "Bond Text"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Bond Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+/* Capitals of Bodoni Moda, all equally wide, for the monogram on a seal (tools/seal-font.py). */
+@font-face { font-family: "Bond Seal"; src: url("fonts/BondSeal.woff2") format("woff2"); font-display: block; }
+
+/* Only Thunderbird's own pages. A message is never touched from here (see userContent.css),
+   so this file is also safe when it is registered for every document at once. */
+@-moz-document url-prefix("chrome://"), url("about:3pane"), url("about:message"),
+  url-prefix("about:addressbook"), url-prefix("about:preferences"), url-prefix("about:accountsettings"),
+  url-prefix("about:import"), url-prefix("about:downloads") {
+
+/* ================================================================== 1  faces and ink */
+
+:root, :host {
+  --bp-paper: #edf2e8;         /* the security paper */
+  --bp-paper-hi: #f2f6ed;
+  --bp-paper-lo: #e7eee1;
+  --bp-sheet: #fbfdf7;         /* a sheet lying on it */
+  --bp-sheet-2: #f2f6ec;
+  --bp-hover: #e7eee0;
+  --bp-line: #d3dfca;
+  --bp-line-strong: #b3c5a9;
+  --bp-line-input: #76876f;
+  --bp-ink: #0f2218;
+  --bp-ink-2: #3a4f43;
+  --bp-ink-3: #46584d;
+  --bp-green: #14553a;         /* intaglio ink: what acts */
+  --bp-green-deep: #0d4430;
+  --bp-green-soft: #dbeadb;
+  --bp-on-green: #f8fdf5;
+  --bp-red: #9c1d30;           /* the serial number */
+  --bp-red-soft: #f6e1e1;
+  --bp-warn: #7d430b;
+  --bp-warn-soft: #f5e9d3;
+  --bp-focus: #327a58;
+  --bp-spine: #0e3b29;         /* the dark panel: white-line engraving */
+  --bp-spine-ink: #d9ead7;
+
+  --bp-title: "Bond Title", "Bodoni MT", "Didot", Georgia, serif;
+  --bp-ui: "Bond Text", system-ui, sans-serif;
+  --bp-mono: "Bond Mono", ui-monospace, monospace;
+  --bp-seal: "Bond Seal", "Bond Mono", ui-monospace, monospace;
+
+  --bp-shadow-sm: 0 1px 2px rgba(22, 44, 30, 0.07);
+  --bp-shadow-md: 0 1px 2px rgba(22, 44, 30, 0.06), 0 8px 24px -6px rgba(22, 44, 30, 0.14);
+  --bp-shadow-lg: 0 2px 4px rgba(22, 44, 30, 0.07), 0 24px 48px -12px rgba(22, 44, 30, 0.24);
+  /* The double frame of a certificate: a rule at the edge, a breath of paper, a finer rule. */
+  --bp-frame: inset 0 0 0 1px var(--bp-line-strong), inset 0 0 0 3px var(--bp-sheet), inset 0 0 0 4px var(--bp-line);
+  --bp-ground: url("art/grund.svg");
+  --bp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Where the great rosette stands, measured from the left and the bottom of the window.
+     The spine and the mailboxes draw the same rosette, each in its own ink, so the engraving
+     runs through both. */
+  --bp-rose: 620px;
+  --bp-rose-x: -150px;
+  --bp-rose-y: -330px;
+  --bp-spine-width: 45px;
+  --bp-status-height: 24px;
+
+  color-scheme: light !important;
+
+  /* Thunderbird's own tokens, so everything not named below follows. */
+  --selected-item-color: var(--bp-green) !important;
+  --selected-item-text-color: var(--bp-on-green) !important;
+  --layout-background-0: var(--bp-sheet) !important;
+  --layout-background-1: var(--bp-sheet-2) !important;
+  --layout-background-2: var(--bp-paper) !important;
+  --layout-background-3: var(--bp-hover) !important;
+  --layout-background-4: var(--bp-line) !important;
+  --layout-color-0: var(--bp-ink) !important;
+  --layout-color-1: var(--bp-ink) !important;
+  --layout-color-2: var(--bp-ink-2) !important;
+  --layout-color-3: var(--bp-ink-3) !important;
+  --layout-border-0: var(--bp-line) !important;
+  --layout-border-1: var(--bp-line-strong) !important;
+  --layout-border-2: var(--bp-line-input) !important;
+  --splitter-color: var(--bp-line-strong) !important;
+  --sidebar-border-color: var(--bp-line-strong) !important;
+  --lwt-accent-color: var(--bp-paper) !important;
+  --lwt-text-color: var(--bp-ink) !important;
+  --toolbar-bgcolor: var(--bp-paper) !important;
+  --toolbar-color: var(--bp-ink) !important;
+  --arrowpanel-background: var(--bp-sheet) !important;
+  --arrowpanel-color: var(--bp-ink) !important;
+  --arrowpanel-border-color: var(--bp-line-strong) !important;
+  --arrowpanel-border-radius: 6px !important;
+  --arrowpanel-dimmed: var(--bp-green-soft) !important;
+  --arrowpanel-dimmed-further: #cfe2cf !important;
+  --panel-separator-color: var(--bp-line) !important;
+  --button-background-color: var(--bp-sheet) !important;
+  --button-hover-background-color: var(--bp-hover) !important;
+  --button-active-background-color: var(--bp-line) !important;
+  --button-border-color: var(--bp-line-strong) !important;
+  --button-border-radius: 4px !important;
+  --button-text-color: var(--bp-ink) !important;
+  --button-primary-background-color: var(--bp-green) !important;
+  --button-primary-hover-background-color: var(--bp-green-deep) !important;
+  --button-primary-active-background-color: #0a3525 !important;
+  --button-primary-text-color: var(--bp-on-green) !important;
+  --button-primary-border-color: var(--bp-green-deep) !important;
+  --button-link-text-color: var(--bp-green) !important;
+  --button-link-active-text-color: var(--bp-green-deep) !important;
+  --focus-outline-color: var(--bp-focus) !important;
+  --toolbar-field-focus-border-color: var(--bp-focus) !important;
+  --toolbar-field-background-color: var(--bp-sheet) !important;
+  --toolbar-field-border-color: var(--bp-line-strong) !important;
+  --toolbar-field-color: var(--bp-ink) !important;
+  --search-bar-background: var(--bp-sheet) !important;
+  --search-bar-focus-background: #ffffff !important;
+  --search-bar-border-color: var(--bp-line-strong) !important;
+  --search-bar-color: var(--bp-ink) !important;
+  --search-field-placeholder: var(--bp-ink-3) !important;
+  --search-focus-outline-color: var(--bp-focus) !important;
+  --toolbarbutton-icon-fill-attention: var(--bp-green) !important;
+  --primary: var(--bp-green) !important;
+  --new-folder-color: var(--bp-green) !important;
+  --tabline-color: var(--bp-green) !important;
+  --chrome-content-separator-color: var(--bp-line-strong) !important;
+  --in-content-primary-button-background: var(--bp-green) !important;
+  --in-content-primary-button-background-hover: var(--bp-green-deep) !important;
+  --in-content-primary-button-text-color: var(--bp-on-green) !important;
+  --in-content-page-background: var(--bp-sheet) !important;
+  --in-content-page-color: var(--bp-ink) !important;
+  --in-content-accent-color: var(--bp-green) !important;
+  --in-content-focus-outline-color: var(--bp-focus) !important;
+  --in-content-text-color: var(--bp-ink) !important;
+  --in-content-deemphasized-text: var(--bp-ink-3) !important;
+  --in-content-icon-color: var(--bp-ink-2) !important;
+  --in-content-primary-button-background-active: #0a3525 !important;
+  --in-content-primary-button-border-color: var(--bp-green-deep) !important;
+  --in-content-button-background: var(--bp-sheet) !important;
+  --in-content-button-background-hover: var(--bp-hover) !important;
+  --in-content-button-background-active: var(--bp-line) !important;
+  --in-content-button-text-color: var(--bp-ink) !important;
+  --in-content-button-text-color-hover: var(--bp-ink) !important;
+  --in-content-button-text-color-active: var(--bp-ink) !important;
+  --in-content-button-border-color: var(--bp-line-strong) !important;
+  --in-content-button-border-color-hover: var(--bp-line-input) !important;
+  --in-content-button-border-color-active: var(--bp-line-input) !important;
+  --in-content-box-background: var(--bp-sheet) !important;
+  --in-content-box-background-odd: var(--bp-sheet-2) !important;
+  --in-content-box-border-color: var(--bp-line-strong) !important;
+  --in-content-box-info-background: var(--bp-sheet-2) !important;
+  --in-content-border-color: var(--bp-line-strong) !important;
+  --in-content-border-hover: var(--bp-line-input) !important;
+  --in-content-item-hover: var(--bp-hover) !important;
+  --in-content-item-hover-text: var(--bp-ink) !important;
+  --in-content-item-selected: var(--bp-green-soft) !important;
+  --in-content-item-selected-text: var(--bp-ink) !important;
+  --in-content-item-selected-unfocused: var(--bp-hover) !important;
+  --in-content-categories-background: var(--bp-paper) !important;
+  --in-content-categories-border: var(--bp-line-strong) !important;
+  --in-content-table-background: var(--bp-sheet) !important;
+  --in-content-table-border-color: var(--bp-line-strong) !important;
+  --in-content-table-header-background: var(--bp-paper) !important;
+  --in-content-table-header-color: var(--bp-ink-2) !important;
+
+  /* Mailbox icons: one ink. A colour chosen for a folder in its properties still wins. */
+  --folder-color-inbox: var(--bp-ink-2) !important;
+  --folder-color-draft: var(--bp-ink-2) !important;
+  --folder-color-sent: var(--bp-ink-2) !important;
+  --folder-color-archive: var(--bp-ink-2) !important;
+  --folder-color-spam: var(--bp-ink-2) !important;
+  --folder-color-trash: var(--bp-ink-2) !important;
+  --folder-color-template: var(--bp-ink-2) !important;
+  --folder-color-newsletter: var(--bp-ink-2) !important;
+  --folder-color-rss: var(--bp-ink-2) !important;
+  --folder-color-outbox: var(--bp-ink-2) !important;
+  --folder-color-folder: var(--bp-ink-2) !important;
+  --folder-color-folder-filter: var(--bp-ink-2) !important;
+  --folder-color-folder-rss: var(--bp-ink-2) !important;
+}
+
+/* The spine is narrower or wider with the density setting; the rosette follows it. */
+:root[uidensity="compact"] { --bp-spine-width: 37px; }
+:root[uidensity="touch"] { --bp-spine-width: 55px; }
+
+:root { font-family: var(--bp-ui) !important; }
+body, label, button, input, textarea, select, menupopup, panel, tooltip { font-family: var(--bp-ui) !important; }
+::selection { background: var(--bp-green) !important; color: var(--bp-on-green) !important; }
+* { scrollbar-color: var(--bp-line-strong) transparent !important; }
+
+/* ================================================================== 2  the window */
+
+/* ---------- no tabs: the bar shows only when there really is a second tab ---------- */
+
+#tabmail-tabs:not(:has(tab ~ tab)) { visibility: hidden !important; }
+#tabs-toolbar:not(:has(tab ~ tab)) { min-height: 0 !important; height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
+
+#tabs-toolbar {
+  background: var(--bp-paper-lo) !important;
+  box-shadow: inset 0 -1px 0 var(--bp-line-strong) !important;
+  color: var(--bp-ink-2) !important;
+}
+.tabmail-tab { border-radius: 4px 4px 0 0 !important; color: var(--bp-ink-2) !important; }
+.tabmail-tab .tab-background { border-radius: 4px 4px 0 0 !important; }
+.tabmail-tab[selected="true"] { color: var(--bp-ink) !important; box-shadow: none !important; }
+.tabmail-tab[selected="true"] .tab-background {
+  background: var(--bp-sheet) !important;
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong), inset 0 2px 0 var(--bp-green) !important;
+}
+.tabmail-tab .tab-line { display: none !important; }
+
+/* ---------- the top: a strip of security paper with the border of a certificate ---------- */
+
+#navigation-toolbox { background: transparent !important; border: 0 !important; }
+#titlebar { background: transparent !important; }
+unified-toolbar {
+  position: relative !important;
+  background: var(--bp-ground) 0 0 / 96px 48px, linear-gradient(180deg, var(--bp-paper-hi), var(--bp-paper-lo)) !important;
+  color: var(--bp-ink) !important;
+  border-bottom: 1px solid var(--bp-line-strong) !important;
+}
+/* The chain between two rules that runs along the upper edge of every bond. */
+unified-toolbar::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline: 0 !important;
+  bottom: 0 !important;
+  height: 11px !important;
+  background: url("art/ribbon.svg") 0 0 / 32px 11px repeat-x !important;
+  pointer-events: none !important;
+}
+#unifiedToolbarContainer { background: transparent !important; color: inherit !important; }
+#unifiedToolbar { padding-block: 7px 17px !important; }
+#unifiedToolbarContent { background: transparent !important; }
+#toolbar-menubar { background: var(--bp-paper-lo) !important; color: var(--bp-ink) !important; }
+
+/* The search field: a white box cut into the paper. */
+:host(global-search-bar) form, :host(search-bar) form { color: var(--bp-ink) !important; }
+:host(global-search-bar) input, :host(search-bar) input {
+  border-radius: 4px !important;
+  border-color: var(--bp-line-strong) !important;
+  background-color: var(--bp-sheet) !important;
+  box-shadow: inset 0 1px 2px rgba(22, 44, 30, 0.06) !important;
+  font-family: var(--bp-ui) !important;
+}
+:host(global-search-bar) input { padding-inline-start: 12px !important; }
+:host(global-search-bar) div { inset-inline-start: 12px !important; }
+:host(global-search-bar) input:focus-visible, :host(search-bar) input:focus-visible {
+  outline: 2px solid var(--bp-focus) !important;
+  outline-offset: -1px !important;
+  background-color: #fff !important;
+}
+global-search-bar { min-height: 30px !important; }
+.kbd-container kbd, kbd {
+  font-family: var(--bp-mono) !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.04em !important;
+  color: var(--bp-ink-2) !important;
+  background: var(--bp-sheet-2) !important;
+  border: 1px solid var(--bp-line) !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+
+/* Buttons put on the top strip show their sign only (Thunderbird's own "icons only" does the
+   same: toolbar.unifiedtoolbar.buttonstyle = 2). The words stay for tooltip and screen reader. */
+#unifiedToolbarContent .unified-toolbar-button { min-width: 32px !important; min-height: 30px !important; justify-content: center !important; gap: 0 !important; }
+unified-toolbar:not(.text-only) #unifiedToolbarContent .unified-toolbar-button .button-label { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+#unifiedToolbarContent .unified-toolbar-button .button-icon { fill: transparent !important; stroke: currentColor !important; }
+#unifiedToolbarContent .unified-toolbar-button[popup] { padding-inline-end: 18px !important; }
+
+/* Window buttons keep the system's shape; only their ink changes. */
+.titlebar-button { color: var(--bp-ink-2) !important; }
+.titlebar-button:hover { background-color: var(--bp-hover) !important; }
+.titlebar-close:hover { background-color: var(--bp-red) !important; color: #fff !important; }
+
+/* ---------- the spine: a dark panel, engraved in white line ---------- */
+
+#spacesToolbar {
+  --spaces-button-text-color: var(--bp-spine-ink) !important;
+  --spaces-button-active-text-color: var(--bp-green) !important;
+  --spaces-button-active-bg-color: var(--bp-on-green) !important;
+  --spaces-button-badge-bg-color: var(--bp-red) !important;
+  --spaces-button-badge-text-color: #fff !important;
+  background:
+    url("art/rosette-pale.svg") left var(--bp-rose-x) bottom var(--bp-rose-y) / var(--bp-rose) var(--bp-rose) no-repeat,
+    url("art/grund-pale.svg") 0 0 / 96px 48px,
+    linear-gradient(180deg, #124a33 0%, var(--bp-spine) 38%, #0a2d1f 100%) !important;
+  border-inline-end: 1px solid #071f15 !important;
+  box-shadow: inset -1px 0 0 rgba(248, 253, 245, 0.09) !important;
+  color: var(--bp-spine-ink) !important;
+}
+.spaces-toolbar-button { border-radius: 5px !important; transition: none !important; }
+.spaces-toolbar-button:hover:not(.current) { background-color: rgba(248, 253, 245, 0.12) !important; }
+/* Where you are: a pale plate with its engraved inner line. */
+.spaces-toolbar-button.current, .spaces-toolbar-button.current:hover {
+  background-color: var(--bp-on-green) !important;
+  color: var(--bp-green) !important;
+  box-shadow: inset 0 0 0 2px var(--bp-on-green), inset 0 0 0 3px rgba(20, 85, 58, 0.38), 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+}
+.spaces-toolbar-button > img { fill: transparent !important; }
+.spaces-toolbar-button:focus-visible:not(:hover) { outline: 2px solid var(--bp-on-green) !important; outline-offset: 1px !important; }
+#spacesPinnedButton { color: var(--bp-ink-2) !important; }
+
+/* ---------- the foot ---------- */
+
+#status-bar, .statusbar {
+  background: var(--bp-paper-lo) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--bp-line-strong) !important;
+  color: var(--bp-ink-2) !important;
+  min-height: 24px !important;
+  font-size: 0.82rem !important;
+}
+#statusText { font-variant-numeric: tabular-nums !important; letter-spacing: 0.01em !important; }
+.progressmeter-statusbar { background-color: var(--bp-line) !important; }
+.progressmeter-statusbar::-moz-progress-bar { background-color: var(--bp-green) !important; }
+#messengerBody, #tabmail-container, #tabpanelcontainer { background: var(--bp-paper) !important; }
+
+/* ================================================================== 3  plates and fields */
+
+.button, button, toolbarbutton, .unified-toolbar-button { border-radius: 4px !important; }
+
+/* The plate: a filled button with an engraved inner line. */
+.button.button-primary, button.primary, button[default="true"]:not(.plain), #button-send {
+  background-color: var(--bp-green) !important;
+  color: var(--bp-on-green) !important;
+  border-color: var(--bp-green-deep) !important;
+  letter-spacing: 0.03em !important;
+  box-shadow: inset 0 0 0 2px var(--bp-green), inset 0 0 0 3px rgba(248, 253, 245, 0.42), 0 1px 2px rgba(12, 40, 26, 0.28) !important;
+}
+.button.button-primary:enabled:hover, button.primary:enabled:hover, button[default="true"]:not(.plain):hover {
+  background-color: var(--bp-green-deep) !important;
+  box-shadow: inset 0 0 0 2px var(--bp-green-deep), inset 0 0 0 3px rgba(248, 253, 245, 0.5), 0 1px 2px rgba(12, 40, 26, 0.28) !important;
+}
+.button.button-primary:focus-visible, button.primary:focus-visible {
+  outline: 2px solid var(--bp-focus) !important;
+  outline-offset: 2px !important;
+}
+.button.button-flat, .button.toolbar-button, .button.unified-toolbar-button { color: var(--bp-ink-2) !important; }
+.button.button-flat:hover, .button.unified-toolbar-button:enabled:hover, .button.toolbar-button:not([disabled="true"]):hover {
+  background-color: var(--bp-hover) !important;
+  border-color: transparent !important;
+  color: var(--bp-ink) !important;
+}
+.button.check-button[aria-pressed="true"] {
+  background-color: var(--bp-green-soft) !important;
+  border-color: var(--bp-line-strong) !important;
+  color: var(--bp-green) !important;
+  box-shadow: none !important;
+}
+
+input:is([type="text"], [type="search"], [type="email"], [type="number"], [type="password"], [type="url"]), textarea, select {
+  border-radius: 4px !important;
+}
+
+/* ================================================================== 4  column 1: mailboxes */
+
+#folderPane {
+  --sidebar-background: var(--bp-paper) !important;
+  --foldertree-background: var(--bp-paper) !important;
+  --treeitem-background-selected: var(--bp-sheet) !important;
+  --treeitem-background-hover: var(--bp-hover) !important;
+  --treeitem-background-active: var(--bp-sheet) !important;
+  --treeitem-text-active: var(--bp-ink) !important;
+  --list-container-background-hover: rgba(251, 253, 247, 0.6) !important;
+  --list-container-border-hover: transparent !important;
+  /* The rosette of the spine, continued in green ink on the paper. */
+  background:
+    url("art/rosette-deep.svg") left calc(var(--bp-rose-x) - var(--bp-spine-width)) bottom calc(var(--bp-rose-y) - var(--bp-status-height)) / var(--bp-rose) var(--bp-rose) no-repeat,
+    var(--bp-ground) 0 0 / 96px 48px,
+    linear-gradient(180deg, var(--bp-paper-hi) 0%, var(--bp-paper) 50%, var(--bp-paper-lo) 100%) !important;
+  color: var(--bp-ink) !important;
+  border-inline-end: 1px solid var(--bp-line-strong) !important;
+}
+#folderPaneSplitter, #messagePaneSplitter { --splitter-color: transparent !important; }
+
+#folderPaneHeaderBar {
+  background: transparent !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 14px 12px 12px !important;
+}
+#folderPaneWriteMessage {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  min-height: 34px !important;
+  margin: 0 4px 0 0 !important;
+  font-weight: 550 !important;
+  font-size: 0.96rem !important;
+  background-position: 12px center !important;
+  padding-inline: 34px 14px !important;
+  text-align: start !important;
+}
+#folderPaneGetMessages { order: 2 !important; margin: 0 !important; }
+#folderPaneMoreButton { order: 3 !important; margin: 0 !important; }
+#folderPaneGetMessages, #folderPaneMoreButton { height: 30px !important; border-radius: 4px !important; }
+
+#folderTree { background: transparent !important; padding: 2px 8px 16px !important; }
+#folderTree .container {
+  min-height: 30px !important;
+  margin: 1px 0 !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  transition: none !important;
+}
+#folderTree .container::before { display: none !important; }
+#folderTree li:not(.selected) > .container:hover { background-color: rgba(251, 253, 247, 0.62) !important; }
+/* The mailbox you are in: a small sheet with the double frame. */
+#folderTree li.selected > .container,
+#folderTree:focus-within li.selected > .container,
+#folderTree:focus-within li.selected.current > .container {
+  background-color: var(--bp-sheet) !important;
+  color: var(--bp-ink) !important;
+  box-shadow: var(--bp-frame), var(--bp-shadow-sm) !important;
+}
+#folderTree:focus-within li.selected > .container {
+  box-shadow: inset 0 0 0 1px var(--bp-green), inset 0 0 0 3px var(--bp-sheet), inset 0 0 0 4px var(--bp-line-strong), var(--bp-shadow-sm) !important;
+}
+#folderTree li.selected > .container > .name { font-weight: 600 !important; }
+#folderTree li.selected > .container > .icon { --icon-color: var(--bp-green) !important; }
+#folderTree li.drop-target > .container { background-color: var(--bp-green-soft) !important; box-shadow: inset 0 0 0 1px var(--bp-green) !important; }
+
+#folderTree .name { margin-inline: 9px 7px !important; font-size: 0.97rem !important; letter-spacing: 0.005em !important; }
+#folderTree .icon { fill: transparent !important; transition: none !important; }
+#folderTree .twisty-icon { opacity: 0.6 !important; transition: none !important; }
+
+/* An account is a legend: spaced capitals over a fine rule. */
+#folderTree li[data-server-type] > .container {
+  margin-top: 10px !important;
+  min-height: 26px !important;
+}
+#folderTree > li:first-child > ul > li[data-server-type]:first-child > .container,
+#folderTree > li[data-server-type]:first-child > .container { margin-top: 0 !important; }
+#folderTree li[data-server-type] > .container > .icon { display: none !important; }
+#folderTree li[data-server-type] > .container > .name,
+#folderTree .mode-name {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+  margin-inline-start: 2px !important;
+}
+#folderTree > li > .mode-container { border-top-color: var(--bp-line-strong) !important; }
+
+/* How many are unread: a serial number, not a pill. */
+#folderTree .folder-count-badge {
+  background: transparent !important;
+  border: 0 !important;
+  font-family: var(--bp-mono) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em !important;
+  font-variant-numeric: tabular-nums !important;
+  padding: 0 !important;
+  margin-inline-end: 10px !important;
+}
+#folderTree .unread-count { color: var(--bp-red) !important; }
+#folderTree .total-count { color: var(--bp-ink-3) !important; }
+#folderTree .folder-size { font-family: var(--bp-mono) !important; font-weight: 400 !important; color: var(--bp-ink-3) !important; }
+
+/* ================================================================== 5  column 2: the list */
+
+#threadPane { background: var(--bp-sheet) !important; color: var(--bp-ink) !important; }
+
+/* ---------- its head: the name of the mailbox, set like a face value ---------- */
+
+#threadPaneHeaderBar.list-header-bar {
+  background: var(--bp-sheet) !important;
+  border-bottom: 3px double var(--bp-line-strong) !important;
+  padding: 11px 10px 9px 18px !important;
+  align-items: end !important;
+}
+#threadPaneHeaderBar .list-header-bar-container-start { align-items: baseline !important; gap: 10px !important; padding: 0 !important; overflow: visible !important; }
+#threadPaneHeaderBar .list-header-bar-container-end { padding: 0 !important; gap: 2px !important; }
+.list-header-title {
+  font-family: var(--bp-title) !important;
+  font-size: 1.86rem !important;
+  font-weight: 500 !important;
+  font-optical-sizing: auto !important;
+  line-height: 1.12 !important;
+  letter-spacing: 0 !important;
+  color: var(--bp-ink) !important;
+  padding-bottom: 1px !important;
+}
+.thread-pane-count-info {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--bp-ink-2) !important;
+  padding-inline-start: 0 !important;
+}
+/* Two signs, no words: filter and display. Their names stay as tooltips and for screen readers. */
+#threadPaneQuickFilterButton, #threadPaneDisplayButton {
+  width: 32px !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  aspect-ratio: auto !important;
+  background-position: center !important;
+  color: var(--bp-ink-2) !important;
+}
+#threadPaneQuickFilterButton > span { display: inline-block !important; visibility: hidden !important; width: 0 !important; }
+#threadPaneQuickFilterButton.check-button::before { display: none !important; }
+/* the same in the filter bar itself: unread, starred, contact, tags, attachment */
+#quick-filter-bar .collapsible-button { padding-inline-end: 0 !important; min-width: 34px !important; min-height: 28px !important; }
+#quick-filter-bar .collapsible-button > span { display: inline-block !important; visibility: hidden !important; width: 0 !important; }
+
+#quick-filter-bar { background: var(--bp-sheet-2) !important; border-bottom: 1px solid var(--bp-line) !important; }
+#qfb-results-label { font-family: var(--bp-mono) !important; font-size: 0.8rem !important; color: var(--bp-ink-2) !important; }
+
+/* ---------- the rows: entries in a ledger, each sealed by its sender ---------- */
+
+#threadTree, #threadTree .tree-view-scrollable-container {
+  --tree-pane-background: var(--bp-sheet) !important;
+  --tree-view-bg: var(--bp-sheet) !important;
+  --tree-view-color: var(--bp-ink) !important;
+  --listbox-hover: var(--bp-sheet-2) !important;
+  --listbox-selected-bg: var(--bp-hover) !important;
+  --listbox-focused-selected-bg: var(--bp-green) !important;
+  background: var(--bp-sheet) !important;
+}
+#threadTree[rows="thread-card"] { padding-block: 0 !important; }
+/* The selected row shows where the keys go; the ring around the whole list adds nothing. */
+#threadTree:focus-visible { outline: none !important; }
+#threadTree[rows="thread-card"] .card-layout {
+  --bp-seal-img: url("art/seal-read.svg");
+  --bp-seal-ink: var(--bp-ink-2);
+  --bp-row-bg: transparent;
+  --read-status-fill: transparent !important;
+  --read-status-stroke: transparent !important;
+  background: var(--bp-sheet) !important;
+  transition: none !important;
+}
+#threadTree[rows="thread-card"] .card-layout > td { padding: 0 !important; }
+
+#threadTree[rows="thread-card"] .card-layout .card-container {
+  display: block !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  /* the hairline under an entry starts where its text starts */
+  background:
+    linear-gradient(var(--bp-line), var(--bp-line)) right bottom / calc(100% - 4.4rem) 1px no-repeat,
+    var(--bp-row-bg) !important;
+  box-shadow: none !important;
+  color: var(--bp-ink) !important;
+  transition: none !important;
+}
+/* Thunderbird's sliding marker becomes a still bar of ink at the edge. */
+#threadTree[rows="thread-card"] .card-layout .card-container::before {
+  inset: 0 auto 0 0 !important;
+  width: 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bp-row-bar, transparent) !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+#threadTree[rows="thread-card"] .card-container .thread-card-column:first-child { display: none !important; }
+#threadTree[rows="thread-card"] .card-container .thread-card-column:nth-child(2) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: 1.5rem 1.45rem 1.4rem !important;
+  align-content: center !important;
+  gap: 0 !important;
+  height: 100% !important;
+  overflow: visible !important;
+  padding: 0 0.85rem 0 4.4rem !important;
+  /* the seal */
+  background: var(--bp-seal-img) 1.05rem calc(50% - 0.62rem) / 2.6rem 2.6rem no-repeat !important;
+}
+#threadTree[rows="thread-card"] .card-container .thread-card-row {
+  overflow: visible !important;
+  margin: 0 !important;
+  gap: 6px !important;
+  line-height: 1.4rem !important;
+  min-width: 0 !important;
+}
+
+/* The sender, and before it once more, unseen, so that its first letter can be lifted onto
+   the seal: the line carries its own text as a title, ::before repeats it at size zero and
+   ::first-letter takes the letter out of that copy. */
+#threadTree[rows="thread-card"] .card-container .sender {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 1.5rem !important;
+  line-height: 1.5rem !important;
+  margin-inline-start: -4.4rem !important;
+  padding-inline-start: 4.4rem !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  font-size: 1rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.002em !important;
+  color: var(--bp-ink) !important;
+}
+#threadTree[rows="thread-card"] .card-container .sender::before { content: attr(title) !important; font-size: 0 !important; }
+#threadTree[rows="thread-card"] .card-container .sender::first-letter {
+  float: inline-start !important;
+  /* 0.3em is half the width of a letter of Bond Seal */
+  margin-inline-start: calc(-4.4rem + 1.05rem + 1.3rem - 0.3em) !important;
+  /* the middle of the seal, less half the height of a capital */
+  margin-block-start: calc(1.555rem - 0.375em) !important;
+  font-family: var(--bp-seal) !important;
+  font-size: 1.16rem !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+  color: var(--bp-seal-ink) !important;
+}
+#threadTree[rows="thread-card"] .card-container .date {
+  font-size: 0.82rem !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0.01em !important;
+  color: var(--bp-ink-2) !important;
+  opacity: 1 !important;
+}
+#threadTree[rows="thread-card"] .card-container .subject {
+  font-size: 0.96rem !important;
+  color: var(--bp-ink-2) !important;
+}
+#threadTree[rows="thread-card"] .card-container .thread-card-subject-container { overflow: hidden !important; flex: 1 1 auto !important; display: flex !important; min-width: 0 !important; }
+/* The same menu opens with a right click or the menu key; the dots on every row are left out. */
+#threadTree[rows="thread-card"] .card-container .tree-button-more { display: none !important; }
+#threadTree[rows="thread-card"] .card-container .state { fill: var(--bp-ink-3) !important; stroke: var(--bp-ink-3) !important; opacity: 0.9 !important; }
+
+/* Unread: still sealed. The seal is full, the line is heavy, the date turns serial red. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] {
+  --bp-seal-img: url("art/seal-unread.svg");
+  --bp-seal-ink: var(--bp-on-green);
+}
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .card-container .sender { font-weight: 700 !important; }
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .card-container .subject { font-weight: 600 !important; color: var(--bp-ink) !important; }
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"] .card-container .date { color: var(--bp-red) !important; font-weight: 600 !important; }
+/* New since you last looked: sealed in red. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"][data-properties~="new"] { --bp-seal-img: url("art/seal-new.svg"); --bp-seal-ink: #fff6f4; }
+
+/* States of a row. Nothing fades: a row is hit a hundred times a day. */
+#threadTree[rows="thread-card"] .card-layout:hover { --bp-row-bg: var(--bp-sheet-2); }
+#threadTree[rows="thread-card"] .card-layout:hover .card-container { box-shadow: none !important; }
+#threadTree[rows="thread-card"] .card-layout.current:not(.selected) .card-container { outline: 1px dotted var(--bp-line-input) !important; outline-offset: -3px !important; }
+#threadTree[rows="thread-card"] .card-layout.selected {
+  --bp-row-bg: var(--bp-ground) 0 0 / 96px 48px, var(--bp-hover);
+  --bp-row-bar: var(--bp-line-input);
+}
+#threadTree[rows="thread-card"]:is(:focus, :focus-within) .card-layout.selected {
+  --bp-row-bg: var(--bp-ground) 0 0 / 96px 48px, var(--bp-green-soft);
+  --bp-row-bar: var(--bp-green);
+}
+#threadTree[rows="thread-card"] .card-layout.selected .card-container .subject { color: var(--bp-ink) !important; }
+#threadTree[rows="thread-card"] .card-layout.selected .card-container,
+#threadTree[rows="thread-card"] .card-layout:has(+ .selected) .card-container { background-size: 0 0, auto !important; }
+#threadTree[rows="thread-card"] .card-layout.selected .card-container { background: var(--bp-row-bg) !important; }
+
+/* The third line: a conversation, an attachment, a star. */
+#threadTree[rows="thread-card"] .card-container .thread-card-last-row { align-items: center !important; }
+#threadTree[rows="thread-card"] .card-layout td button.twisty {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 3px !important;
+  margin-inline-start: -3px !important;
+  opacity: 1 !important;
+}
+#threadTree[rows="thread-card"] .card-layout td button.twisty::before { display: none !important; }
+#threadTree[rows="thread-card"] .card-layout td button.twisty .thread-indicator-content {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+  gap: 2px !important;
+  padding: 1px 3px !important;
+}
+#threadTree[rows="thread-card"] .card-layout td button.twisty:hover { background: var(--bp-hover) !important; }
+#threadTree[rows="thread-card"] .card-layout td button.twisty .replies-icon { display: none !important; }
+#threadTree[rows="thread-card"] .card-layout td button.twisty .thread-replies { color: inherit !important; margin: 0 !important; }
+#threadTree[rows="thread-card"] .card-layout[data-properties~="hasUnread"] td button.twisty .thread-indicator-content { color: var(--bp-red) !important; }
+#threadTree[rows="thread-card"] .card-layout td button.twisty .twisty-icon { opacity: 0.7 !important; }
+#threadTree[rows="thread-card"] .card-container .thread-card-icon-info { gap: 8px !important; }
+#threadTree[rows="thread-card"] .card-container .thread-card-icon-info img,
+#threadTree[rows="thread-card"] .card-container .thread-card-icon-info button { opacity: 1 !important; }
+#threadTree[rows="thread-card"] .card-container .attachment-icon { stroke: var(--bp-ink-3) !important; fill: transparent !important; }
+
+/* The star: an outline that only shows when you come near, serial red once set. */
+#threadTree { --thread-pane-flag-fill: var(--bp-red) !important; --thread-pane-flag-stroke: var(--bp-red) !important; }
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]) .button-star { opacity: 0 !important; }
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]):is(:hover, .selected) .button-star { opacity: 0.5 !important; }
+#threadTree[rows="thread-card"] .card-layout:not([data-properties~="flagged"]) .button-star:hover { opacity: 1 !important; }
+
+/* Replies inside an open conversation step in; the thread line is a fine rule. */
+#threadTree[rows="thread-card"] .card-layout[data-properties~="thread-children"] > td { padding-inline-start: 1.6rem !important; }
+#threadTree[rows="thread-card"] .card-layout[data-properties~="thread-children"] > td::after { display: none !important; }
+#threadTree[rows="thread-card"] .card-layout[data-properties~="thread-children"] > td::before {
+  border-inline-start: 1px solid var(--bp-line-strong) !important;
+  inset-inline-start: 2.35rem !important;
+  z-index: 1 !important;
+}
+
+/* Group headings (sorted by date, grouped): a legend over a rule. */
+#threadTree[rows="thread-card"][data-show-grouped-by-sort~="true"] .card-layout[data-properties~="dummy"] .thread-card-column:nth-child(2) { background-image: none !important; padding-inline-start: 1.05rem !important; grid-template-rows: auto auto !important; }
+#threadTree[rows="thread-card"][data-show-grouped-by-sort~="true"] .card-layout[data-properties~="dummy"] .subject {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+}
+#threadTree[rows="thread-card"][data-show-grouped-by-sort~="true"] .card-layout[data-properties~="dummy"] .card-container { background: var(--bp-sheet-2) !important; border-bottom: 1px solid var(--bp-line) !important; }
+
+/* The table view, for those who keep it: the same paper, a ruled head. */
+#threadTree thead[is="tree-view-table-header"] th { background-color: var(--bp-sheet) !important; }
+#threadTree thead[is="tree-view-table-header"] .button, #threadTree thead th {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+}
+#threadTree thead[is="tree-view-table-header"]::after { border-bottom: 3px double var(--bp-line-strong) !important; }
+#threadTree .table-layout { transition: none !important; }
+#threadTree .table-layout[data-properties~="unread"] { font-weight: 650 !important; }
+
+#threadTree slot[name="placeholders"] > div { font-family: var(--bp-title) !important; font-weight: 500 !important; font-size: 1.5rem !important; color: var(--bp-ink-2) !important; opacity: 1 !important; }
+
+/* ================================================================== 6  column 3: the empty desk */
+
+/* Nothing is open: a blank certificate. The engraving shows whole, inside the frame. */
+#messagePane {
+  position: relative !important;
+  background:
+    url("art/stamp.svg") right 7% top 9% / min(22vmin, 190px) auto no-repeat,
+    url("art/rosette-deep.svg") center center / min(76vmin, 92%) auto no-repeat,
+    var(--bp-ground) 0 0 / 96px 48px,
+    radial-gradient(ellipse at 50% 45%, var(--bp-sheet) 0%, var(--bp-paper-hi) 46%, var(--bp-paper-lo) 100%) !important;
+  border-inline-start: 1px solid var(--bp-line-strong) !important;
+}
+#messagePane::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 22px !important;
+  border: 30px solid transparent !important;
+  border-image: url("art/frame.svg") 60 / 30px round !important;
+  pointer-events: none !important;
+}
+#messagePane:has(> browser:not([hidden]))::before { display: none !important; }
+
+
+/* ================================================================== 7  the letter */
+
+#messagepanebox { background: var(--bp-sheet) !important; color: var(--bp-ink) !important; }
+
+/* The head of an open message is a letterhead: the sender's seal and name, to whom, when,
+   then the subject as the headline, closed by a double rule. A red seal is stamped by the date. */
+#msgHeaderView.main-header-area {
+  background:
+    url("art/stamp.svg") right 22px bottom -62px / 156px 156px no-repeat,
+    var(--bp-sheet) !important;
+  color: var(--bp-ink) !important;
+  border-bottom: 3px double var(--bp-line-strong) !important;
+  padding: 14px 22px 16px 26px !important;
+}
+#messageHeader {
+  --recipient-avatar-size: 46px !important;
+  --message-header-label-opacity: 1 !important;
+  padding: 0 !important;
+  row-gap: 7px !important;
+}
+/* The seal and name stand left, the strip of signs right, on one line at every width (the
+   strip is short now). Only when the name cannot fit does the strip take a line of its own. */
+#messageHeader #headerSenderToolbarContainer:not([hidden]) {
+  flex-direction: row-reverse !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px 14px !important;
+}
+
+/* the sender */
+#expandedfromRow { min-width: 0 !important; }
+#messageHeader .recipient-avatar {
+  flex: 0 0 auto !important;
+  margin-block: 0 !important;
+  margin-inline-end: 12px !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background: url("art/seal-sender.svg") center / 100% 100% no-repeat !important;
+  color: var(--bp-on-green) !important;
+  font-family: var(--bp-seal) !important;
+  font-size: 1.36rem !important;
+  line-height: 1 !important;
+}
+#messageHeader .recipient-avatar.has-avatar { background: none !important; }
+#messageHeader .recipient-avatar.has-avatar img {
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 1px var(--bp-line-strong), 0 0 0 3px var(--bp-sheet), 0 0 0 4px var(--bp-line) !important;
+}
+#messageHeader .header-recipient { border-radius: 4px !important; padding: 3px 5px !important; margin-inline-start: -5px !important; }
+#messageHeader .header-recipient:hover,
+#messageHeader .header-newsgroup:hover { background-color: var(--bp-green-soft) !important; color: var(--bp-ink) !important; }
+#messageHeader .header-recipient:hover .recipient-address-book-button.in-address-book img { fill: color-mix(in srgb, var(--bp-green) 20%, transparent) !important; stroke: var(--bp-green) !important; }
+#messageHeader .recipient-multi-line { gap: 1px !important; }
+#messageHeader .recipient-multi-line-name { font-size: 1.07rem !important; font-weight: 600 !important; color: var(--bp-ink) !important; letter-spacing: 0 !important; }
+#messageHeader .recipient-multi-line-address {
+  font-family: var(--bp-mono) !important;
+  font-size: 0.8rem !important;
+  letter-spacing: 0.01em !important;
+  color: var(--bp-ink-2) !important;
+  opacity: 1 !important;
+}
+#messageHeader .recipient-address-book-button img { stroke: var(--bp-ink-3) !important; }
+
+/* to whom, and when: legends and a serial number */
+#messageHeader .message-header-label,
+#messageHeader .row-heading:not(#subjectHeading, #fromHeading, #tagsHeading) {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+  opacity: 1 !important;
+}
+#messageHeader .message-header-row { align-items: baseline !important; }
+#messageHeader #headerSubjectSecurityContainer { align-items: center !important; }
+#messageHeader .message-header-datetime {
+  font-family: var(--bp-mono) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.03em !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--bp-red) !important;
+  margin-inline: 12px 2px !important;
+}
+
+/* the subject: the headline of the sheet */
+#messageHeader #expandedsubjectBox {
+  font-family: var(--bp-title) !important;
+  font-size: 1.95rem !important;
+  font-weight: 500 !important;
+  font-optical-sizing: auto !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0 !important;
+  color: var(--bp-ink) !important;
+  margin-block: 5px 0 !important;
+  padding-block: 1px 2px !important;
+  max-width: calc(100% - 170px) !important;
+}
+#messageHeader:not(.message-header-large-subject) #expandedsubjectBox { font-size: 1.35rem !important; }
+#messageHeader .tag { border-radius: 3px !important; font-size: 0.8rem !important; letter-spacing: 0.02em !important; }
+
+/* The actions: one strip of engraved signs, like the row of coupons on a bond. No words: the
+   name of each sign is its tooltip and its accessible label, which stay. Reply, the one you
+   reach for most, is the inked plate at the head of the strip. */
+#header-view-toolbox { align-self: center !important; flex: 0 0 auto !important; margin-inline-start: auto !important; }
+#header-view-toolbar {
+  gap: 0 !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  background: var(--bp-sheet) !important;
+  border: 1px solid var(--bp-line-strong) !important;
+  border-radius: 5px !important;
+  box-shadow: var(--bp-shadow-sm) !important;
+  overflow: hidden !important;
+}
+#hdrSmartReplyButton { display: flex !important; align-items: stretch !important; margin: 0 !important; }
+#messageHeader:not(.message-header-buttons-only-text) .message-header-view-button .toolbarbutton-text { display: none !important; }
+#headingWrapper .message-header-view-button .toolbarbutton-text { display: none !important; }
+/* Who asks for words in "Customize" gets words: then the strip carries them, and no signs. */
+#messageHeader.message-header-buttons-only-text .message-header-view-button .toolbarbutton-text { padding-inline: 9px !important; font-size: 0.86rem !important; }
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([is="toolbarbutton-menu-button"]),
+:is(#messageHeader, #headingWrapper) .message-header-view-button > .toolbarbutton-menubutton-button,
+:is(#messageHeader, #headingWrapper) .message-header-view-button > .toolbarbutton-menubutton-dropmarker,
+#messageHeader #starMessageButton {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  min-width: 36px !important;
+  min-height: 30px !important;
+  margin: 0 0 0 -1px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  background-color: transparent !important;
+  color: var(--bp-ink-2) !important;
+  border: 0 !important;
+  border-inline-start: 1px solid var(--bp-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+:is(#messageHeader, #headingWrapper) .message-header-view-button[is="toolbarbutton-menu-button"] {
+  appearance: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+}
+:is(#messageHeader, #headingWrapper) .message-header-view-button > .toolbarbutton-menubutton-button { min-width: 32px !important; }
+:is(#messageHeader, #headingWrapper) .message-header-view-button > .toolbarbutton-menubutton-dropmarker {
+  box-sizing: content-box !important; /* the arrow is the picture itself: 9 px inside 17 x 30 */
+  width: 9px !important;
+  height: 9px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 10.5px 5px 10.5px 3px !important;
+  margin-inline-start: -5px !important;
+  border-inline-start: 0 !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+}
+:is(#messageHeader, #headingWrapper) .message-header-view-button .toolbarbutton-icon {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  -moz-context-properties: fill, stroke !important;
+  fill: transparent !important;
+  stroke: currentColor !important;
+}
+/* "More" has no picture of its own; three dots stand for it. */
+#messageHeader #otherActionsButton { list-style-image: var(--icon-more) !important; }
+#messageHeader:not(.message-header-buttons-only-text) #otherActionsButton > .toolbarbutton-icon { display: block !important; }
+#messageHeader #otherActionsButton > .toolbarbutton-menu-dropmarker { display: none !important; }
+
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([is="toolbarbutton-menu-button"], [disabled="true"]):hover,
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([disabled="true"]) > .toolbarbutton-menubutton-button:hover,
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([disabled="true"]) > .toolbarbutton-menubutton-dropmarker:hover,
+:is(#messageHeader, #headingWrapper) .message-header-view-button[open],
+#messageHeader #starMessageButton:hover {
+  background-color: var(--bp-hover) !important;
+  color: var(--bp-ink) !important;
+}
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([is="toolbarbutton-menu-button"], [disabled="true"]):hover:active,
+:is(#messageHeader, #headingWrapper) .message-header-view-button:not([disabled="true"]) > .toolbarbutton-menubutton-button:hover:active,
+#messageHeader #starMessageButton:hover:active { background-color: var(--bp-line) !important; }
+:is(#messageHeader, #headingWrapper) .message-header-view-button[disabled="true"] { opacity: 0.4 !important; }
+:is(#messageHeader, #headingWrapper) #header-view-toolbar :focus-visible { outline: 2px solid var(--bp-focus) !important; outline-offset: -3px !important; border-radius: 4px !important; }
+
+/* Reply is the plate. */
+#messageHeader :is(#hdrReplyToSenderButton, #hdrReplyButton):not([disabled="true"]) {
+  min-width: 40px !important;
+  background-color: var(--bp-green) !important;
+  color: var(--bp-on-green) !important;
+  border-inline-start-color: var(--bp-green) !important;
+  box-shadow: inset 0 0 0 2px var(--bp-green), inset 0 0 0 3px rgba(248, 253, 245, 0.42) !important;
+}
+#messageHeader :is(#hdrReplyToSenderButton, #hdrReplyButton):not([disabled="true"]):hover {
+  background-color: var(--bp-green-deep) !important;
+  color: var(--bp-on-green) !important;
+  box-shadow: inset 0 0 0 2px var(--bp-green-deep), inset 0 0 0 3px rgba(248, 253, 245, 0.5) !important;
+}
+#messageHeader :is(#hdrReplyToSenderButton, #hdrReplyButton):not([disabled="true"]):hover:active { background-color: #0a3525 !important; }
+#messageHeader :is(#hdrReplyToSenderButton, #hdrReplyButton):focus-visible { outline-color: var(--bp-on-green) !important; }
+
+/* The star closes the strip: an outline, serial red once set. */
+#messageHeader #starMessageButton { cursor: default !important; fill: transparent !important; stroke: var(--bp-ink-2) !important; }
+#messageHeader #starMessageButton img { width: 16px !important; height: 16px !important; }
+#messageHeader #starMessageButton.flagged { fill: var(--bp-red) !important; stroke: var(--bp-red) !important; }
+#messageHeader .crypto-button { border-radius: 4px !important; border: 1px solid var(--bp-line-strong) !important; }
+#messageHeader .show-more-recipients, #messageHeader .show-more-ids {
+  border-radius: 3px !important;
+  background-color: var(--bp-green-soft) !important;
+  color: var(--bp-green) !important;
+  letter-spacing: 0.06em !important;
+}
+
+/* attachments: a slip clipped under the letter */
+#attachmentView, #attachmentList { border-top: 1px solid var(--bp-line-strong) !important; background: var(--bp-sheet-2) !important; }
+#attachmentBar { background: var(--bp-sheet-2) !important; color: var(--bp-ink) !important; padding: 6px 10px !important; }
+#attachmentCount { font-size: 0.75rem !important; font-weight: 600 !important; letter-spacing: 0.09em !important; text-transform: uppercase !important; color: var(--bp-ink-2) !important; }
+#attachmentSize { font-family: var(--bp-mono) !important; font-size: 0.8rem !important; opacity: 1 !important; color: var(--bp-ink-2) !important; }
+#attachmentName:is(:hover, [selected="true"]) { background-color: var(--bp-green-soft) !important; color: var(--bp-ink) !important; }
+#attachmentList { background: var(--bp-sheet) !important; }
+#attachment-splitter { border-bottom-color: var(--bp-line) !important; transition: none !important; }
+
+/* Several messages chosen at once: a ledger of what is in hand. */
+#headingWrapper {
+  background: var(--bp-sheet) !important;
+  color: var(--bp-ink) !important;
+  border-bottom: 3px double var(--bp-line-strong) !important;
+  padding: 14px 22px 14px 26px !important;
+  gap: 8px 14px !important;
+}
+#headingWrapper #heading {
+  font-family: var(--bp-title) !important;
+  font-size: 1.86rem !important;
+  font-weight: 500 !important;
+  line-height: 1.17 !important;
+  letter-spacing: 0 !important;
+}
+#headingWrapper #summarySubtitle { font-family: var(--bp-ui) !important; font-size: 0.75rem !important; font-weight: 600 !important; letter-spacing: 0.09em !important; text-transform: uppercase !important; color: var(--bp-ink-2) !important; }
+#headingWrapper + #content { background: var(--bp-sheet) !important; padding: 6px 30px 40px 26px !important; }
+#messageList > li { margin: 0 !important; padding: 10px 0 14px 22px !important; border-bottom: 1px solid var(--bp-line) !important; }
+#messageList > li.unread::before { inset-inline-start: 0 !important; inset-block-start: 18px !important; fill: var(--bp-green) !important; stroke: var(--bp-green-deep) !important; }
+#messageList .star { inset-inline-start: 0 !important; inset-block-start: 16px !important; }
+#messageList .starred .star { fill: var(--bp-red) !important; stroke: var(--bp-red) !important; }
+#messageList .item-header { padding-block: 4px !important; font-size: 1rem !important; }
+#messageList .item-header .link { color: var(--bp-ink) !important; }
+#messageList :is(.count, .info, .date) { color: var(--bp-ink-2) !important; }
+#messageList .snippet { color: var(--bp-ink-2) !important; font-size: 0.96rem !important; line-height: 1.5 !important; max-width: 80ch !important; }
+#content > #footer { padding-block: 12px !important; font-size: 0.86rem !important; }
+#content > #footer .info { color: var(--bp-ink-3) !important; }
+#content a { color: var(--bp-green) !important; }
+
+
+/* ================================================================== 8  menus, panels, bars */
+
+menupopup, panel {
+  --panel-background: var(--bp-sheet) !important;
+  --panel-color: var(--bp-ink) !important;
+  --panel-border-color: var(--bp-line-strong) !important;
+  --panel-border-radius: 6px !important;
+  --panel-shadow: var(--bp-shadow-md) !important;
+  --menu-color: var(--bp-ink) !important;
+  --menu-background-color: var(--bp-sheet) !important;
+  --menu-border-color: var(--bp-line-strong) !important;
+  --panel-separator-color: var(--bp-line) !important;
+}
+menupopup > :is(menu, menuitem) { border-radius: 3px !important; }
+menupopup > :is(menu, menuitem):not([disabled="true"])[_moz-menuactive] { background-color: var(--bp-green-soft) !important; color: var(--bp-ink) !important; }
+menupopup > :is(menu, menuitem):not([disabled="true"])[_moz-menuactive]:active { background-color: #cfe2cf !important; }
+menupopup menuseparator, menupopup toolbarseparator { border-color: var(--bp-line) !important; }
+menupopup :is(menu, menuitem) .menu-accel { font-family: var(--bp-mono) !important; font-size: 0.78rem !important; letter-spacing: 0.02em !important; opacity: 0.75 !important; }
+tooltip {
+  appearance: none !important;
+  background: var(--bp-ink) !important;
+  color: var(--bp-on-green) !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 0.86rem !important;
+}
+
+/* Notices lie on the sheet as slips of tinted paper, not as traffic signs. */
+:host(notification-message) {
+  --message-bar-background-color: var(--bp-sheet-2) !important;
+  --message-bar-text-color: var(--bp-ink) !important;
+  --in-content-button-background: var(--bp-sheet) !important;
+  --in-content-button-background-hover: var(--bp-hover) !important;
+  --in-content-button-background-active: var(--bp-line) !important;
+  --in-content-button-border: var(--bp-line-strong) !important;
+  --in-content-button-color: var(--bp-ink) !important;
+  --in-content-button-color-hover: var(--bp-ink) !important;
+  border-radius: 4px !important;
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong) !important;
+}
+:host(notification-message[type="warning"]) {
+  --message-bar-background-color: var(--bp-warn-soft) !important;
+  --message-bar-text-color: #4f2c06 !important;
+  box-shadow: inset 0 0 0 1px #dcc7a0 !important;
+}
+:host(notification-message:is([type="error"], [type="critical"])) {
+  --message-bar-background-color: var(--bp-red-soft) !important;
+  --message-bar-text-color: #6d1320 !important;
+  --icon-color-critical: var(--bp-red) !important;
+  box-shadow: inset 0 0 0 1px #e3b9bd !important;
+}
+:host(notification-message[type="success"]) {
+  --message-bar-background-color: var(--bp-green-soft) !important;
+  --message-bar-text-color: var(--bp-green-deep) !important;
+  --icon-color-success: var(--bp-green) !important;
+  box-shadow: inset 0 0 0 1px #b9d3ba !important;
+}
+#mail-notification-top { border-bottom: 0 !important; }
+#mail-notification-top > .notificationbox-stack { background-color: var(--bp-sheet) !important; }
+
+/* ================================================================== 9  a sheet to write on */
+
+/* Writing a message: the strip of signs on patterned paper, then a form with ruled lines
+   (from, to, subject), then the bare sheet. No boxes: a line to write on is enough. */
+#msgcomposeWindow, #messengerWindow[windowtype="mail:messageWindow"] { background: var(--bp-sheet) !important; color: var(--bp-ink) !important; }
+:is(#compose-toolbox, #mail-toolbox) {
+  position: relative !important;
+  background: var(--bp-ground) 0 0 / 96px 48px, linear-gradient(var(--bp-paper-hi), var(--bp-paper)) !important;
+  padding-bottom: 11px !important;
+  border: 0 !important;
+}
+:is(#compose-toolbox, #mail-toolbox)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: auto 0 0 0 !important;
+  top: auto !important;
+  width: auto !important;
+  height: 11px !important;
+  border: 0 !important;
+  background: url("art/ribbon.svg") 0 0 / 32px 11px repeat-x !important;
+  pointer-events: none !important;
+}
+:is(#compose-toolbox, #mail-toolbox) > toolbar { background: transparent !important; border: 0 !important; color: var(--bp-ink-2) !important; }
+:is(#compose-toolbar-menubar2, #mail-toolbox > #toolbar-menubar) { font-size: 0.9rem !important; padding-inline: 4px !important; }
+:is(#composeToolbar2, #mail-bar3) { padding: 5px 12px 8px !important; gap: 2px !important; align-items: center !important; }
+
+/* Send keeps its word: it is the one button that must not be guessed. The rest are signs,
+   here and on the strip of a message opened in its own window. */
+:is(#composeToolbar2, #mail-bar3):not([mode="text"]) .toolbarbutton-1:not(#button-send) .toolbarbutton-text { display: none !important; }
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:not([is="toolbarbutton-menu-button"]),
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1 > .toolbarbutton-menubutton-button,
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1 > .toolbarbutton-menubutton-dropmarker {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  min-width: 34px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  justify-content: center !important;
+  background: transparent !important;
+  color: var(--bp-ink-2) !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1[is="toolbarbutton-menu-button"] { appearance: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; gap: 0 !important; }
+/* The arrow of a split button is itself the picture (content: url), so it is sized as one:
+   10 px of arrow inside 20 x 30 px of button. */
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1 > .toolbarbutton-menubutton-dropmarker {
+  box-sizing: content-box !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 10px 5px !important;
+  margin-inline-start: -4px !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+}
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1 .toolbarbutton-icon { width: 16px !important; height: 16px !important; margin: 0 !important; -moz-context-properties: fill, stroke !important; fill: transparent !important; stroke: currentColor !important; }
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:not([is="toolbarbutton-menu-button"], [disabled="true"], #button-send):hover,
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:not([disabled="true"]) > .toolbarbutton-menubutton-button:hover,
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:not([disabled="true"]) > .toolbarbutton-menubutton-dropmarker:hover,
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:is([open], [checked="true"]):not(#button-send) {
+  background: var(--bp-sheet) !important;
+  border-color: var(--bp-line-strong) !important;
+  color: var(--bp-ink) !important;
+}
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1[checked="true"]:not(#button-send) { color: var(--bp-green) !important; box-shadow: inset 0 -2px 0 var(--bp-green) !important; }
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1[disabled="true"] { opacity: 0.42 !important; }
+:is(#composeToolbar2, #mail-bar3) .toolbarbutton-1:focus-visible { outline: 2px solid var(--bp-focus) !important; outline-offset: 1px !important; }
+:is(#composeToolbar2, #mail-bar3) toolbarseparator { appearance: none !important; width: 1px !important; min-width: 1px !important; height: 18px !important; margin: 0 8px !important; border: 0 !important; background: var(--bp-line-strong) !important; }
+#composeToolbar2 #button-send {
+  min-width: 96px !important;
+  min-height: 32px !important;
+  padding: 0 16px 0 12px !important;
+  gap: 7px !important;
+  background: var(--bp-green) !important;
+  color: var(--bp-on-green) !important;
+  border-color: var(--bp-green-deep) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: inset 0 0 0 2px var(--bp-green), inset 0 0 0 3px rgba(248, 253, 245, 0.42), 0 1px 2px rgba(12, 40, 26, 0.28) !important;
+}
+#composeToolbar2 #button-send:not([disabled="true"]):hover { background: var(--bp-green-deep) !important; box-shadow: inset 0 0 0 2px var(--bp-green-deep), inset 0 0 0 3px rgba(248, 253, 245, 0.5), 0 1px 2px rgba(12, 40, 26, 0.28) !important; }
+#composeToolbar2 #button-send .toolbarbutton-text { margin: 0 !important; padding: 0 !important; color: inherit !important; }
+#composeToolbar2 #button-send:focus-visible { outline-offset: 2px !important; }
+
+/* the form */
+:is(#MsgHeadersToolbar, #FormatToolbox) { background: var(--bp-sheet) !important; color: var(--bp-ink) !important; }
+#MsgHeadersToolbar { padding: 4px 0 0 !important; border-bottom: 3px double var(--bp-line-strong) !important; }
+#top-gradient-box.address-identity-recipient { margin: 0 !important; padding: 4px 14px 4px 0 !important; align-items: center !important; }
+.recipients-container .address-row { margin: 0 !important; padding: 4px 14px 4px 0 !important; border-top: 1px solid var(--bp-line) !important; align-items: center !important; }
+#subject-box { padding: 3px 14px 6px 0 !important; border-top: 1px solid var(--bp-line) !important; align-items: center !important; }
+/* the legends: from, to, subject. They stand left, like the captions of a form. */
+#identityLabel-box, .address-label-container, #subjectLabel-box { align-self: center !important; }
+#identityLabel, .address-label-container label, #subjectLabel {
+  flex: 1 1 auto !important; /* fills its column, so the caption can stand left */
+  margin: 0 !important;
+  text-align: start !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--bp-ink-2) !important;
+}
+/* a line to write on, not a box */
+#MsgHeadersToolbar .address-container,
+#MsgHeadersToolbar #msgSubject,
+#MsgHeadersToolbar #msgIdentity {
+  appearance: none !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: var(--bp-ink) !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+#MsgHeadersToolbar .address-container { min-height: 30px !important; padding: 0 !important; }
+#MsgHeadersToolbar .address-container > .address-input { padding: 4px 2px !important; }
+#MsgHeadersToolbar #msgIdentity { padding: 3px 6px !important; margin-inline: -6px 10px !important; min-height: 28px !important; }
+#MsgHeadersToolbar #msgIdentity:hover { background: var(--bp-hover) !important; }
+#MsgHeadersToolbar #msgIdentity::part(description), #MsgHeadersToolbar #msgIdentity .menu-description { opacity: 1 !important; color: var(--bp-ink-3) !important; }
+/* where the caret is: the rule under the line turns to ink */
+.recipients-container .address-row:focus-within,
+#subject-box:focus-within { box-shadow: inset 0 -2px 0 var(--bp-green) !important; }
+#top-gradient-box:has(#msgIdentity:focus-visible) { box-shadow: inset 0 -2px 0 var(--bp-green) !important; }
+/* the subject is the headline of what you write */
+#MsgHeadersToolbar #msgSubject {
+  min-height: 2.5rem !important;
+  padding: 0 2px !important;
+  font-family: var(--bp-title) !important;
+  font-size: 1.5rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+}
+#MsgHeadersToolbar #msgSubject.with-icon { padding-inline-start: 28px !important; }
+#MsgHeadersToolbar #msgSubject::placeholder { color: var(--bp-ink-3) !important; opacity: 1 !important; }
+#msgEncryptedSubjectIcon { top: 12px !important; inset-inline-start: 4px !important; }
+
+/* the people you write to: slips of paper with a fine edge */
+.address-pill {
+  margin: 2px 5px 2px 0 !important;
+  padding: 2px 9px !important;
+  background: var(--bp-paper-lo) !important;
+  color: var(--bp-ink) !important;
+  border-radius: 3px !important;
+  box-shadow: inset 0 0 0 1px var(--bp-line-strong) !important;
+  text-shadow: none !important;
+  transition: none !important;
+}
+.address-pill:first-child { margin-inline-start: 0 !important; }
+.address-pill:where(:hover, :focus):not(.editing) { background: var(--bp-green-soft) !important; box-shadow: inset 0 0 0 1px var(--bp-line-input) !important; }
+.address-pill[selected]:not(.editing) { background: var(--bp-green) !important; color: var(--bp-on-green) !important; box-shadow: inset 0 0 0 1px var(--bp-green-deep), inset 0 0 0 2px rgba(248, 253, 245, 0.4) !important; }
+.address-pill.editing { background: var(--bp-sheet) !important; box-shadow: inset 0 0 0 1px var(--bp-focus) !important; }
+.address-pill.invalid-address:not(.editing) { background-color: var(--bp-red-soft) !important; color: var(--bp-red) !important; box-shadow: inset 0 0 0 1px var(--bp-red) !important; }
+.address-pill.key-issue:not(.editing) { background-color: var(--bp-warn-soft) !important; color: var(--bp-warn) !important; box-shadow: inset 0 0 0 1px var(--bp-warn) !important; }
+.pill-indicator { fill: var(--bp-red) !important; stroke: var(--bp-sheet) !important; transition: none !important; }
+
+/* Cc, Bcc and the rest: quiet legends until asked for */
+#extraAddressRowsArea { gap: 4px !important; margin: 0 !important; }
+#extraAddressRowsArea.addressingWidget-separator::before { display: none !important; }
+button.recipient-button, button#extraAddressRowsMenuButton, button.remove-field-button {
+  appearance: none !important;
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  background: transparent !important;
+  color: var(--bp-ink-2) !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+}
+button.remove-field-button, button#extraAddressRowsMenuButton { padding: 2px !important; }
+button:is(.recipient-button, #extraAddressRowsMenuButton, .remove-field-button):hover { background: var(--bp-hover) !important; border-color: var(--bp-line-strong) !important; color: var(--bp-ink) !important; }
+button:is(.recipient-button, #extraAddressRowsMenuButton, .remove-field-button):focus-visible { outline: 2px solid var(--bp-focus) !important; outline-offset: 1px !important; }
+.address-row > .aw-firstColBox { transition: none !important; }
+
+/* the tools of an HTML message, the sheet, what is attached, the foot */
+#FormatToolbox { border-bottom: 1px solid var(--bp-line) !important; }
+#FormatToolbar { background: transparent !important; padding: 3px 12px !important; color: var(--bp-ink-2) !important; }
+#FormatToolbar toolbarbutton.formatting-button { border-radius: 3px !important; transition: none !important; }
+#FormatToolbar toolbarbutton.formatting-button:not([disabled="true"]):hover { background: var(--bp-hover) !important; }
+#FormatToolbar toolbarbutton.formatting-button[checked="true"] { background: var(--bp-green-soft) !important; color: var(--bp-green) !important; }
+#headersSplitter, #attachmentSplitter { border: 0 !important; background: transparent !important; }
+#messageArea { background: var(--bp-sheet) !important; }
+#attachmentArea > summary { background: var(--bp-paper) !important; border-top: 3px double var(--bp-line-strong) !important; color: var(--bp-ink-2) !important; }
+#attachmentBucket { background: var(--bp-paper-hi) !important; color: var(--bp-ink) !important; }
+#attachmentBucketCount { font-size: 0.75rem !important; font-weight: 600 !important; letter-spacing: 0.09em !important; text-transform: uppercase !important; }
+#attachmentBucketSize { font-family: var(--bp-mono) !important; font-size: 0.8rem !important; color: var(--bp-ink-2) !important; }
+#contactsSidebar { background: var(--bp-paper) !important; border-inline-end: 1px solid var(--bp-line-strong) !important; }
+#languageStatusButton { color: var(--bp-ink-2) !important; }
+panel[type="autocomplete-richlistbox"] { --panel-background: var(--bp-sheet) !important; --panel-color: var(--bp-ink) !important; --panel-border-color: var(--bp-line-strong) !important; }
+.autocomplete-richlistitem[selected] { background-color: var(--bp-green-soft) !important; color: var(--bp-ink) !important; }
+
+
+/* ================================================================== 10  the back office */
+
+/* Settings, accounts, the address book: the same paper and ink, mostly through the tokens of
+   part 1. Only the list of chapters and the headings are set by hand. */
+#pref-category-box, #accountTreeBox, #sidebar-box {
+  background: var(--bp-ground) 0 0 / 96px 48px, var(--bp-paper) !important;
+  border-inline-end: 1px solid var(--bp-line-strong) !important;
+}
+#categories > .category {
+  min-height: 40px !important;
+  margin-block: 2px !important;
+  border-radius: 4px !important;
+  color: var(--bp-ink-2) !important;
+  transition: none !important;
+}
+#categories > .category:hover { background-color: rgba(251, 253, 247, 0.6) !important; color: var(--bp-ink) !important; }
+#categories > .category:is([selected], .selected),
+#categories > .category:is([selected], .selected):hover {
+  background-color: var(--bp-sheet) !important;
+  color: var(--bp-ink) !important;
+  font-weight: 600 !important;
+  box-shadow: var(--bp-frame) !important;
+}
+#categories > .category:is([selected], .selected) > .category-icon { stroke: var(--bp-green) !important; }
+#MailPreferences h1, #preferencesContainer .title {
+  font-family: var(--bp-title) !important;
+  font-size: 1.86rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  color: var(--bp-ink) !important;
+}
+#MailPreferences legend, #MailPreferences h2 { color: var(--bp-ink) !important; }
+/* the address book: the books stand on patterned paper like the mailboxes do */
+#booksPane { background: var(--bp-ground) 0 0 / 96px 48px, var(--bp-paper) !important; color: var(--bp-ink) !important; }
+#books { font-size: 1rem !important; scroll-behavior: auto !important; }
+#books :is(.bookRow, .listRow) > :is(.bookRow-container, .listRow-container) { border-radius: 4px !important; color: var(--bp-ink-2) !important; }
+#books :is(.bookRow, .listRow) > :is(.bookRow-container, .listRow-container):hover { background-color: rgba(251, 253, 247, 0.6) !important; }
+#books :is(.bookRow, .listRow).selected > :is(.bookRow-container, .listRow-container),
+#books:focus :is(.bookRow, .listRow).selected > :is(.bookRow-container, .listRow-container) {
+  background-color: var(--bp-sheet) !important;
+  color: var(--bp-ink) !important;
+  font-weight: 600 !important;
+  box-shadow: var(--bp-frame) !important;
+  fill: transparent !important;
+  stroke: var(--bp-green) !important;
+}
+#books:focus-visible :is(.bookRow, .listRow).selected > :is(.bookRow-container, .listRow-container) {
+  box-shadow: inset 0 0 0 1px var(--bp-green), inset 0 0 0 3px var(--bp-sheet), inset 0 0 0 4px var(--bp-line) !important;
+}
+#cardsPane, #detailsPane { background-color: var(--bp-sheet) !important; }
+tr[is="ab-card-row"].selected, #cards:focus tr[is="ab-card-row"].selected { background-color: var(--bp-green-soft) !important; color: var(--bp-ink) !important; }
+#detailsPane h1 { font-family: var(--bp-title) !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+.sidebar-footer-link { color: var(--bp-ink-2) !important; transition: none !important; }
+.sidebar-footer-link:hover { background-color: rgba(251, 253, 247, 0.6) !important; color: var(--bp-ink) !important; }
+
+
+/* ================================================================== 11  motion and accessibility */
+
+/* The only motion: a control answers the press. Never on rows, never on keys. */
+.button, button.primary, #button-send {
+  transition: transform 140ms var(--bp-ease) !important;
+}
+:is(.button, button.primary, #button-send):not([disabled], [disabled="true"]):active { transform: scale(0.97) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  :is(.button, button.primary, #button-send):active { transform: none !important; }
+}
+@media (prefers-contrast) {
+  #folderTree li.selected > .container,
+  #threadTree .card-layout.selected .card-container { outline: 2px solid Highlight !important; outline-offset: -2px !important; }
+  #messagePane, #folderPane, #spacesToolbar, unified-toolbar { background-image: none !important; }
+  unified-toolbar::after, #messagePane::before { display: none !important; }
+}
+
+}

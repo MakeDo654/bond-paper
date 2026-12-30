@@ -1,0 +1,4 @@
+[{ "namespace": "bondPaper", "functions": [
+  { "name": "apply", "type": "function", "async": true, "parameters": [],
+    "description": "Registers the theme's stylesheets and sets the window settings. Undone when the add-on is disabled or removed." }
+]}]
